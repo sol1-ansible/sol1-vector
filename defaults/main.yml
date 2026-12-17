@@ -4,6 +4,12 @@
 # Set true to force the download and installation of the package
 vector_force_reinstall: false
 
+# Primary fingerprint of the key that signs the Vector apt repository.
+# setup.vector.dev pins the same value. When the keyring on the host doesn't
+# contain it, the role reruns the setup script, which adds the new key and
+# keeps the old ones.
+vector_signing_key_fingerprint: FBC83025C7F26E39DBCCDCD9ED518768DAA61968
+
 # Paths
 vector_exec_name: vector
 vector_exec_dir: /usr/bin

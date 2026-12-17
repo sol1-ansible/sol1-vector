@@ -1,13 +1,22 @@
 ---
-- name: Add Vector APT repository
+- name: Read the keys in the Vector APT keyring
+  ansible.builtin.command: gpg --show-keys --with-colons /usr/share/keyrings/vector-archive-keyring.gpg
+  register: vector_keyring
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+# Runs on a new host, and again when Vector changes its signing key. With an
+# existing vector.list the script keeps its settings and old keys, and adds the
+# new key.
+- name: Add or update the Vector APT repository
   ansible.builtin.shell: |
-    bash -c "$(curl -L https://setup.vector.dev)"
-  args:
-    creates: /etc/apt/sources.list.d/vector.list
+    bash -c "$(curl -fsSL https://setup.vector.dev)"
+  when: vector_signing_key_fingerprint not in vector_keyring.stdout | default('')
 
 - name: Install Vector
   ansible.builtin.apt:
     name: vector
     state: present
     update_cache: yes
-  notify: Restart vector 
+  notify: Restart vector
